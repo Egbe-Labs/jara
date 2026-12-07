@@ -1,0 +1,16 @@
+{
+  "name": "agentic-vaults",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node --env-file-if-exists=.env trading/server.mjs",
+    "start:legacy": "node --env-file-if-exists=.env server.mjs",
+    "deploy": "node --env-file-if-exists=.env scripts/deploy.mjs",
+    "check:tapeout": "node scripts/check-tapeout.mjs",
+    "test": "npm run build && node --test",
+    "lint": "node --check server.mjs && node --check public/app.js && node --check scripts/deploy.mjs"
+  },
+  "dependencies": {"viem":"^2.38.0","solc":"0.8.28"},
+  "devDependencies": {"ganache":"7.9.2"}
+}

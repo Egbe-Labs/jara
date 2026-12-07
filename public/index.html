@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic Vaults</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+<header><div><p class="label">X LAYER TESTNET · 1952</p><h1>Agentic Vaults</h1></div><button id="connect">Connect owner wallet</button></header>
+<main>
+  <section class="walkthrough" id="walkthrough">
+    <p class="label">LOCAL REHEARSAL · DISPOSABLE CHAIN</p>
+    <h2>Give the agent a budget. Keep the keys.</h2>
+    <p>You’ve approved Northstar Supplies and funded a vault with 200 VTEST. The agent can pay up to 25 VTEST per transfer and 100 VTEST over a rolling day. See what happens when it attempts to exceed those limits or pay after you revoke access.</p>
+    <div class="actions walkthrough-actions">
+      <button id="rehearsal-reset">Start rehearsal</button>
+      <button id="rehearsal-pay" disabled>Pay 20 VTEST</button>
+      <button id="rehearsal-oversized" disabled>Attempt 30 VTEST</button>
+      <button id="rehearsal-revoke" class="danger" disabled>Revoke agent</button>
+    </div>
+    <p id="rehearsal-status" role="status">Runs the vault Solidity contract on a local chain. Receipts below are local.</p>
+    <div id="rehearsal-state" aria-live="polite"></div>
+    <div id="rehearsal-activity"></div>
+  </section>
+  <section><div class="heading"><h2>Vault overview</h2><button id="refresh">Refresh</button></div><div id="state" aria-live="polite">Loading vault…</div></section>
+  <section><h2>Owner controls</h2>
+    <form id="fund"><label>Test tokens<input name="amount" inputmode="decimal" required></label><div class="actions"><button value="approve">Approve deposit</button><button value="deposit">Deposit</button><button value="withdraw">Withdraw to owner</button></div></form>
+    <form id="policy"><label>Transfer cap<input name="cap" inputmode="decimal" value="25" required></label><label>24-hour budget<input name="budget" inputmode="decimal" value="100" required></label><label>Approved recipients, one per line<textarea name="recipients" required></textarea></label><button>Update policy</button></form>
+    <form id="delegate"><label>Agent signer address<input name="signer"></label><label>Duration in hours<input name="hours" type="number" min="1" max="168" value="24"></label><div class="actions"><button value="delegate">Set or rotate signer</button><button value="revoke" formnovalidate>Revoke</button></div></form>
+    <div class="actions"><button id="pause" class="danger">Pause agent</button><button id="resume">Resume</button></div><p id="owner-status" role="status"></p>
+  </section>
+  <section><h2>Run a payment</h2><form id="run">
+    <label>Objective<input name="objective" maxlength="300" value="Pay an approved supplier within the vault policy" required></label>
+    <label>Recipient<input name="recipient" required></label><label>Test tokens<input name="amount" inputmode="decimal" required></label>
+    <label>Local operator token<input name="token" type="password" autocomplete="off" required></label><button>Run agent</button>
+  </form><p id="run-status" role="status"></p></section>
+  <section><p class="label">X LAYER MAINNET · 196 · READ ONLY</p><h2>Verify a policy circuit</h2><p>Tape Pool Policy #1 provides a reproducible example of how a threshold decision can be checked. Its credit rule is separate from the vault’s transfer policy.</p>
+    <form id="circuit"><label>Seven-day debt bucket<input name="bucket" type="number" min="0" max="31" value="17" required></label><button>Evaluate circuit</button></form>
+    <pre id="proof" aria-live="polite">Try buckets 17 and 18 to see the policy boundary.</pre>
+  </section>
+  <section><h2>Agent activity</h2><div id="history" aria-live="polite"></div></section>
+</main>

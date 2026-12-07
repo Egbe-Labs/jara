@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jara · Agentic Trading</title>
+<link rel="stylesheet" href="/theme.css">
+<script src="/ui.js" type="module"></script>
+<header><a class="wordmark" href="/">Jara<span>.</span></a><nav aria-label="Dashboard"><a href="#mandate">Mandate</a><a href="#positions-panel">Portfolio</a><a href="#activity-panel">Activity</a></nav><div class="session"><span></span> Simulation</div></header>
+<main>
+  <section class="hero">
+    <div><h1>Agentic Trading<br><em>for everyone.</em></h1><p class="sub">Set your risk limits and let your agent find stock and options trades.</p></div>
+    <div class="controls"><button id="start" class="primary">Start agent</button><button id="step">Run one cycle</button><button id="stop">Pause</button></div>
+  </section>
+  <div class="status" id="status" aria-live="polite">Loading session…</div>
+  <section id="metrics" class="metrics" aria-label="Vault metrics"></section>
+  <div class="columns">
+    <section class="panel policy" id="mandate"><h2>Trading mandate</h2>
+      <form id="policy">
+        <label>Agent objective<textarea name="goal" maxlength="280" required></textarea></label>
+        <div class="fields">
+          <label>Max buy order ($)<input name="order" type="number" required min="0" max="100000" step=".01"></label>
+          <label>Max exposure per underlying ($)<input name="position" type="number" required min="0" max="100000" step=".01"></label>
+          <label>Cash reserve ($)<input name="reserve" type="number" required min="0" max="100000" step=".01"></label>
+          <label>Max open option premium ($)<input name="options" type="number" required min="0" max="100000" step=".01"></label>
+          <label>Buy lock above drawdown ($)<input name="drawdown" type="number" required min="0" max="100000" step=".01"></label>
+          <label>Circuit mode<select name="mode"><option value="local">Local TAP-02 netlist</option><option value="mainnet">Require live X Layer agreement</option></select></label>
+        </div>
+        <button type="submit">Apply mandate</button>
+      </form>
+      <div class="controls"><button id="revoke" class="danger">Revoke agent</button><button id="enable">Restore delegation</button></div>
+    </section>
+    <section class="panel decision"><h2>Latest decision</h2>
+      <div id="decision">Start the agent or run one cycle to inspect a proposal.</div>
+      <div class="controls"><button id="stress">Test oversized option order</button></div>
+    </section>
+  </div>
+  <div class="columns">
+    <section class="panel" id="positions-panel"><h2>Positions</h2><div id="positions"></div>
+      <h3>Market watch</h3><div id="market"></div>
+    </section>
+    <section class="panel" id="activity-panel"><h2>Order activity</h2><div id="activity"></div><button id="reset">Reset session</button></section>
+  </div>
+</main>
