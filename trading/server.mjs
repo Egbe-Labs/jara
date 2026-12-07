@@ -1,6 +1,6 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
-import {newVault, mark, market, runCycle, execute, maxTick, defaults, digest, netlist} from './engine.mjs';
+import {newVault, mark, market, runCycle, execute, maxTick, defaults, digest, netlist, hex, validateMandate} from './engine.mjs';
 import {configuredPlanner} from './planner.mjs';
 import {verifyTradeFlags} from '../tapeout.mjs';
 
@@ -14,7 +14,7 @@ function serial(f){const result=queue.then(f);queue=result.catch(()=>{});return 
 function halt(){if(timer){clearTimeout(timer);timer=null;}}
 const verifier=()=>mode==='mainnet'?verifyTradeFlags:undefined;
 const view=()=>({...vault,...mark(vault),market:market(vault.tick),running:Boolean(timer),maxTick,mode,digest,
-  netlist:'0x'+netlist.toString('hex'),planner:planner?'Configured AI model':'Stochastic strategy ensemble',latestError});
+  netlist:'0x'+hex(netlist),planner:planner?'Configured AI model':'Stochastic strategy ensemble',latestError});
 async function cycle(){
   const epoch=controlEpoch;
   await runCycle(vault,planner,verifier(),()=>epoch===controlEpoch);
@@ -44,7 +44,8 @@ function updatePolicy(input){
   }
   if(typeof input.goal!=='string'||!input.goal.trim()||input.goal.length>280)throw Error('Enter an objective up to 280 characters');
   if(!['local','mainnet'].includes(input.mode))throw Error('Unknown circuit mode');
-  vault.goal=input.goal.trim();vault.policy=limits;mode=input.mode;vault.version++;vault.revision++;
+  const mandate=validateMandate(input.mandate);
+  vault.goal=input.goal.trim();vault.policy=limits;vault.mandate=mandate;mode=input.mode;vault.version++;vault.revision++;
 }
 
 createServer(async(req,res)=>{
@@ -75,7 +76,7 @@ createServer(async(req,res)=>{
         case 'policy': updatePolicy(input);break;
         case 'stress':
           if(timer)throw Error('Pause the autonomous run first');
-          await execute(vault,{id:'ALFA-CALL',side:'buy',qty:30,tick:vault.tick},{source:'Owner stress test',strategy:'Order sizing',rationale:'Check whether an oversized long-call order passes.'},verifier());
+          await execute(vault,{id:'NVDA-CALL',side:'buy',qty:30,tick:vault.tick},{source:'Owner stress test',strategy:'Order sizing',rationale:'Check whether an oversized long-call order passes.'},verifier());
           break;
         default: throw Error('Unknown action');
       }

@@ -16,13 +16,27 @@
   <div class="columns">
     <section class="panel policy" id="mandate"><h2>Trading mandate</h2>
       <form id="policy">
-        <label>Agent objective<textarea name="goal" maxlength="280" required></textarea></label>
+        <label>Objective note<textarea name="goal" maxlength="280" required></textarea></label>
+        <fieldset><legend>Strategies the agent can use</legend><div class="choices">
+          <label><input name="strategyIds" type="checkbox" value="momentum">Momentum</label>
+          <label><input name="strategyIds" type="checkbox" value="reversion">Mean reversion</label>
+          <label><input name="strategyIds" type="checkbox" value="breakout">Volatility breakout</label>
+          <label><input name="strategyIds" type="checkbox" value="relative">Relative strength</label>
+          <label><input name="strategyIds" type="checkbox" value="pullback">Trend pullback</label>
+          <label><input name="strategyIds" type="checkbox" value="hedge">Portfolio hedge</label>
+        </div></fieldset>
+        <fieldset><legend>Allowed buys</legend><div class="choices">
+          <label><input name="instruments" type="checkbox" value="stock">Stocks</label>
+          <label><input name="instruments" type="checkbox" value="call">Long calls</label>
+          <label><input name="instruments" type="checkbox" value="put">Long puts</label>
+        </div></fieldset>
         <div class="fields">
           <label>Max buy order ($)<input name="order" type="number" required min="0" max="100000" step=".01"></label>
           <label>Max exposure per underlying ($)<input name="position" type="number" required min="0" max="100000" step=".01"></label>
           <label>Cash reserve ($)<input name="reserve" type="number" required min="0" max="100000" step=".01"></label>
           <label>Max open option premium ($)<input name="options" type="number" required min="0" max="100000" step=".01"></label>
           <label>Buy lock above drawdown ($)<input name="drawdown" type="number" required min="0" max="100000" step=".01"></label>
+          <label>Max bid/ask spread ($)<input name="maxSpread" type="number" required min=".01" max="5" step=".01"></label>
           <label>Circuit mode<select name="mode"><option value="local">Local TAP-02 netlist</option><option value="mainnet">Require live X Layer agreement</option></select></label>
         </div>
         <button type="submit">Apply mandate</button>
@@ -36,7 +50,7 @@
   </div>
   <div class="columns">
     <section class="panel" id="positions-panel"><h2>Positions</h2><div id="positions"></div>
-      <h3>Market watch</h3><div id="market"></div>
+      <h3>Market watch</h3><div id="market-tools" class="controls" hidden><button id="connect-market">Use Alpaca</button><button id="refresh-market">Refresh quotes</button><button id="switch-feed">Try IEX</button><button id="use-replay">Use illustrative replay</button></div><p id="feed-status" class="muted"></p><div id="market"></div>
     </section>
     <section class="panel" id="activity-panel"><h2>Order activity</h2><div id="activity"></div><button id="reset">Reset session</button></section>
   </div>

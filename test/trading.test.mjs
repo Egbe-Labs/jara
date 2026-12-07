@@ -1,16 +1,33 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {evaluateCircuit,rules,newVault,runCycle,execute,inspect,maxTick} from '../trading/engine.mjs';
+import {createHash} from 'node:crypto';
+import {evaluateCircuit,rules,newVault,runCycle,execute,inspect,maxTick,netlist,digest,validateMandate} from '../trading/engine.mjs';
 
 test('TAP-02 netlist agrees with all 1,024 risk vectors',()=>{
+  assert.equal(digest,'sha256:'+createHash('sha256').update(netlist).digest('hex'));
   for(let n=0;n<2**rules.length;n++){
     const bits=rules.map((_,i)=>Boolean(n&(1<<i)));
     assert.equal(evaluateCircuit(bits).pass,n===2**rules.length-1);
   }
 });
+
+test('mandate determines candidate instruments and risk blocks off-mandate orders',async()=>{
+  const s=newVault();
+  s.mandate=validateMandate({strategyIds:['relative','pullback','hedge'],instruments:['stock'],maxSpread:10});
+  assert.equal(inspect(s,{id:'NVDA-CALL',side:'buy',qty:1,tick:0}).checks.INSTRUMENT,false);
+  await runCycle(s,async(candidates,_,mandate)=>{
+    assert.ok(candidates.length>0&&candidates.every(q=>q.type==='stock'));
+    assert.deepEqual(mandate.strategyIds,['relative','pullback','hedge']);
+    return {order:candidates[0],source:'Test'};
+  });
+  assert.equal(s.events[0].kind,'paper fill');
+  s.mandate.maxSpread=1;
+  await runCycle(s,()=>{throw Error('A planner should not see wide quotes');});
+  assert.match(s.events[0].reason,/narrow quotes/);
+});
 test('paper fills require passing risk, including mainnet when selected',async()=>{
   const s=newVault();
-  const order={id:'ALFA-CALL',side:'buy',qty:1,tick:0};
+  const order={id:'NVDA-CALL',side:'buy',qty:1,tick:0};
   const info={strategy:'Test',source:'Test'};
   assert.equal((await execute(s,{...order,qty:100},info)).pass,false);
   assert.equal(s.cash,10000000);
