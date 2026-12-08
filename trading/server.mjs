@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {newVault, mark, market, runCycle, execute, maxTick, defaults, digest, netlist, hex, validateMandate} from './engine.mjs';
 import {configuredPlanner} from './planner.mjs';
-import {verifyTradeFlags} from '../tapeout.mjs';
+import {verifyFlags} from './hosted-tapeout.mjs';
 
 const port=Number(process.env.TRADING_PORT||3002);
 const files={'/':['index.html','text/html'],'/ui.js':['ui.js','text/javascript'],'/theme.css':['theme.css','text/css']};
@@ -12,7 +12,7 @@ let controlEpoch=0;
 const pack=value=>JSON.stringify(value,(_,x)=>typeof x==='bigint'?String(x):x);
 function serial(f){const result=queue.then(f);queue=result.catch(()=>{});return result;}
 function halt(){if(timer){clearTimeout(timer);timer=null;}}
-const verifier=()=>mode==='mainnet'?verifyTradeFlags:undefined;
+const verifier=()=>mode==='mainnet'?verifyFlags:undefined;
 const view=()=>({...vault,...mark(vault),market:market(vault.tick),running:Boolean(timer),maxTick,mode,digest,
   netlist:'0x'+hex(netlist),planner:planner?'Configured AI model':'Stochastic strategy ensemble',latestError});
 async function cycle(){

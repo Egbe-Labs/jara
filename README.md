@@ -1,35 +1,19 @@
-# Agentic Vaults
+# Jara
 
-The current app is the [autonomous paper-trading vault](TRADING.md). Run `npm.cmd start` and open http://127.0.0.1:3002. The instructions below apply to the archived transfer prototype and use `npm.cmd run start:legacy` instead of `npm.cmd start`.
+**Agentic Trading for everyone**
 
-A testnet vault prototype with bounded delegation and a read-only mainnet TapeOut policy inspector. Vault authorization is enforced by the testnet contract.
+Jara is an autonomous trading vault for stocks and options. The owner sets the mandate, the agent proposes trades using Alpaca quotes, and deterministic risk checks gate the order through TapeOut on X Layer. The public demo uses real quotes and live circuit decisions with simulated fills.
+
+[Open Jara](https://jara-agentic-trading.zero-one-tec-0574.chatgpt.site) · [Watch the three-minute demo](https://jara-hackathon-demo.zero-one-tec-0574.chatgpt.site/?v=2) · [Demo script and evidence](demo.md)
+
+## TapeOut integration
+
+The owner chooses allowed instruments, strategies, and limits for spread, order size, exposure, cash reserve, and options premium. Jara evaluates ten local checks and folds them into five flags. It then calls Tape Pool Policy circuit #1 on X Layer mainnet at processor `0xdc76f123838b5398A173D215a2c8338Ad189C9a8`. With live verification enabled, the simulator fills only if local checks pass and the circuit agrees. An unavailable or disagreeing circuit blocks the fill.
+
+The demo shows a stock-only mandate, an approved ANT buy (`0x01`), and a blocked NVDA call (`0x00`). The decision view shows the rules, packed circuit input, result, and block. See the [verified decisions](demo.md) for exact inputs and blocks.
 
 ## Run locally
 
-Use Node.js 22+ and npm.
+Use Node.js 22 or later. Run `npm start`, then open [http://127.0.0.1:3002](http://127.0.0.1:3002). The local app starts with illustrative replay quotes and needs no credentials. Use **Run one cycle** to propose an order, or select **Require live X Layer agreement** in the mandate to verify it against TapeOut.
 
-```powershell
-npm.cmd ci
-npm.cmd run lint
-npm.cmd test
-npm.cmd start
-```
-
-Open http://127.0.0.1:3000. The TapeOut panel works independently of a vault deployment when the public RPC is reachable. It verifies the published netlist digest, processor registration, circuit shape and result at a pinned mainnet block using read-only calls. Try seven-day debt buckets 17 and 18.
-
-Run `npm.cmd run check:tapeout` for the same verification without the dashboard.
-
-## Deploy on X Layer testnet
-
-1. Copy `.env.example` to `.env`. Supply a funded, dedicated testnet owner key and independent high-entropy values for the agent encryption password and operator token. Get testnet OKB from the [OKX faucet](https://web3.okx.com/xlayer/faucet). Never use an account with real funds.
-2. Run `npm.cmd run build`, then `npm.cmd run deploy`. The script validates chain ID 1952 and writes confirmed transaction hashes and addresses to `data/deployment.json`. If a deployment stops after creating the token, reconcile its printed receipt and `data/token-deployment.json` before retrying. Remove the owner key from `.env` before starting the dashboard.
-3. Generate the dedicated agent key with `node --env-file=.env scripts/agent-key.mjs`. Fund the printed agent address with minimal testnet OKB. The encrypted key is stored locally. Protect `.env` and `data/` with OS access controls. To rotate, generate a fresh key in a separate operator directory, update the delegated signer from the owner wallet, and replace the local encrypted signer only after confirmation.
-4. Run `npm.cmd start`. From the owner wallet on chain 1952, approve and deposit 200 VTEST, configure cap 25 and budget 100 with a test recipient, and delegate the agent for 24 hours. Wait for confirmations between dependent steps. Use the operator token to trigger a payment.
-
-## Architecture and limits
-
-The dashboard creates typed owner transactions for the browser wallet. The local server builds a single typed transfer from structured data, checks the vault, and signs only a testnet call to the configured vault. This is a deterministic agent prototype. The objective is descriptive. There is no model-based planning. The contract enforces expiry, pause and authorization version, allowlist, caps, token balance, and rolling spend. The journal is local to one server process. On an uncertain broadcast it retains the transaction hash and blocks new sends until chain reconciliation. A permanently dropped transaction requires operator reconciliation. The dashboard reports two successor blocks as its application confirmation threshold.
-
-The process binds localhost. A public judge deployment requires a separate hosted configuration with public read-only access and no exposed signer or test operator token. Production custody, high availability, mainnet execution, and arbitrary tokens are out of scope. Contracts are unaudited.
-
-See [demo.md](demo.md) and [submission.md](submission.md) for evidence and release requirements.
+Run `npm test` for the trading engine and market-data adapter tests.
